@@ -1,0 +1,63 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client;
+using ProjectLibrary.IRepository;
+using ProjectLibrary.Models;
+// Avoid bringing the IRepository namespace into scope to prevent a namespace/type name conflict.
+// The interface type is referenced with its full namespace below.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ProjectLibrary.Repo
+{
+    public class Repository : IRepository.IRepository
+    {
+        public readonly BookDbContext _db;
+        public Repository(BookDbContext db)
+        {
+            _db = db;
+        }
+        public async Task<bool> AddBook(BookDetail book)
+        {
+            try
+            {
+                await _db.BookDetail.AddAsync(book);
+                await _db.SaveChangesAsync();
+                return true;
+            }catch(Exception ex)
+            {
+                
+                return false;
+            }
+        }
+        public async Task<List<BookDetail>> ViewAllBooks()
+        {
+            var res = await _db.BookDetail.ToListAsync();
+            return res;
+        }
+
+        public async Task<bool> RemoveBook(int BookId)
+        {
+            try
+            {
+                var res = await _db.BookDetail.FindAsync(BookId);
+                
+                    _db.BookDetail.Remove(res);
+                    await _db.SaveChangesAsync();
+                    return true;
+                
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+        public async Task<BookDetail> ViewBookById(int id)
+        {
+            var res = await (from b in _db.BookDetail select b).Where(x => x.Id == id).AsNoTracking().FirstOrDefaultAsync();
+            return res;
+        }
+    }
+}
