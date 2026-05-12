@@ -29,13 +29,17 @@ namespace ReadersBookBank.Controllers
                     Genre = book.Genre,
                     AvailabilityStatus = book.AvailabilityStatus
             };
-            await _repo.AddBook(res);
-            return View(res);
+            var result = await _repo.AddBook(res);
+            if (result)
+            {
+                return RedirectToAction("ViewAllBooks");
+            }
+            return View(book);
         }
         [HttpGet]
-        public async Task<IActionResult> RemoveBook(int Id)
+        public async Task<IActionResult> RemoveBook(int BookId)
         {
-            var res = await _repo.ViewBookById(Id);
+            var res = await _repo.ViewBookById(BookId);
             return View(res);
         }
         [HttpPost, ActionName("RemoveBook")]

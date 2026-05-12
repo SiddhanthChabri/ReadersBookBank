@@ -34,7 +34,7 @@ namespace ProjectLibrary.Repo
         }
         public async Task<List<BookDetail>> ViewAllBooks()
         {
-            var res = await _db.BookDetail.ToListAsync();
+            var res = await (from b in _db.BookDetail select b).ToListAsync();
             return res;
         }
 
@@ -42,7 +42,8 @@ namespace ProjectLibrary.Repo
         {
             try
             {
-                var res = await _db.BookDetail.FindAsync(BookId);
+                //var res = await _db.BookDetail.FindAsync(BookId);
+                var res = await (from b in _db.BookDetail select b).FirstOrDefaultAsync(x => x.Id == BookId);
                 
                     _db.BookDetail.Remove(res);
                     await _db.SaveChangesAsync();
@@ -56,7 +57,8 @@ namespace ProjectLibrary.Repo
         }
         public async Task<BookDetail> ViewBookById(int id)
         {
-            var res = await (from b in _db.BookDetail select b).Where(x => x.Id == id).AsNoTracking().FirstOrDefaultAsync();
+            //var res = await (from b in _db.BookDetail select b).Where(x => x.Id == id).AsNoTracking().FirstOrDefaultAsync();
+            var res = await (from b in _db.BookDetail select b).FirstOrDefaultAsync(x => x.Id == id);
             return res;
         }
     }
